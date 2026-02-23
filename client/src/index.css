@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-renk-arka: #EEF2F6;
+  --color-renk-panel: #F7F8FA;
+  --color-renk-beyaz: #FFFFFF;
+  --color-renk-metin: #111827;
+  --color-renk-metin-2: #6B7280;
+  --color-renk-cizgi: #E5E7EB;
+
+  --color-primary: #F6D64A;
+  --color-primary-hover: #EFCB2E;
+
+  --radius-kart: 20px;
+  --radius-buton: 14px;
+
+  --shadow-kart: 0 18px 50px rgba(17,24,39,0.10);
+  --shadow-hafif: 0 10px 30px rgba(17,24,39,0.08);
+}
+
+:root {
+  --renk-arka: #EEF2F6;
+  --renk-panel: #F7F8FA;
+  --renk-beyaz: #FFFFFF;
+  --renk-metin: #111827;
+  --renk-metin-2: #6B7280;
+  --renk-cizgi: #E5E7EB;
+
+  --renk-primary: #F6D64A;
+  --renk-primary-hover: #EFCB2E;
+
+  --radius-kart: 20px;
+  --radius-buton: 14px;
+
+  --golge-kart: 0 18px 50px rgba(17,24,39,0.10);
+  --golge-hafif: 0 10px 30px rgba(17,24,39,0.08);
+}
+
+body {
+  background-color: var(--renk-arka);
+  color: var(--renk-metin);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}

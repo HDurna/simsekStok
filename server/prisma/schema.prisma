@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Urunler {
+  UrunID           Int               @id @default(autoincrement())
+  UrunAdi          String
+  Grubu            String?
+  SatisDurumu      Boolean           @default(true) // Aktif/Pasif
+  Fiyat            Float             @default(0.0)
+  Maliyet          Float             @default(0.0)
+  Barkod           String?           @unique
+  OlusturmaTarihi  DateTime          @default(now())
+  GuncellemeTarihi DateTime          @updatedAt
+  StokHareketleri  StokHareketleri[]
+  SayimKalemleri   SayimKalemleri[]
+}
+
+model StokHareketleri {
+  HareketID            Int      @id @default(autoincrement())
+  UrunID               Int
+  Urun                 Urunler  @relation(fields: [UrunID], references: [UrunID], onDelete: Cascade)
+  HareketTuru          String   // Giris / Cikis / Zayi / SayimDuzeltme
+  Miktar               Float    // pozitif sayı; hareket türü etkiyi belirler
+  BirimFiyat           Float    // satışta fiyat, girişte maliyet vb.
+  Aciklama             String?
+  BelgeNo              String?
+  OlusturanKullaniciID Int?
+  Kullanici            Kullanicilar? @relation(fields: [OlusturanKullaniciID], references: [KullaniciID], onDelete: SetNull)
+  OlusturmaTarihi      DateTime @default(now())
+}
+
+model Sayimlar {
+  SayimID         Int              @id @default(autoincrement())
+  SayimAdi        String
+  Durum           String           @default("Taslak") // Taslak / Devam / Kapatildi
+  BaslangicTarihi DateTime         @default(now())
+  BitisTarihi     DateTime?
+  KilitliMi       Boolean          @default(false)
+  Not             String?
+  SayimKalemleri  SayimKalemleri[]
+}
+
+model SayimKalemleri {
+  SayimKalemID   Int      @id @default(autoincrement())
+  SayimID        Int
+  Sayim          Sayimlar @relation(fields: [SayimID], references: [SayimID], onDelete: Cascade)
+  UrunID         Int
+  Urun           Urunler  @relation(fields: [UrunID], references: [UrunID], onDelete: Cascade)
+  SistemStok     Float    // sayım başlangıcında baz stok
+  SayilanMiktar  Float
+  ZayiMiktar     Float    @default(0)
+  Fark           Float
+  UygulandiMi    Boolean  @default(false)
+}
+
+model Kullanicilar {
+  KullaniciID     Int               @id @default(autoincrement())
+  KullaniciAdi    String            @unique
+  SifreHash       String
+  RolID           Int
+  Rol             Roller            @relation(fields: [RolID], references: [RolID], onDelete: Restrict)
+  AktifMi         Boolean           @default(true)
+  StokHareketleri StokHareketleri[]
+}
+
+model Roller {
+  RolID        Int            @id @default(autoincrement())
+  RolAdi       String         @unique // Admin / MagazaSorumlusu / Personel
+  Kullanicilar Kullanicilar[]
+  RolYetkileri RolYetkileri[]
+}
+
+model Yetkiler {
+  YetkiID      Int            @id @default(autoincrement())
+  Modul        String         // Urunler, Raporlar, Sayim, vb.
+  Islem        String         // Goruntule, Ekle, Guncelle, Sil, ExcelIceriAl, ExcelDisariAl, SayimKapat, vb.
+  RolYetkileri RolYetkileri[]
+  @@unique([Modul, Islem])
+}
+
+model RolYetkileri {
+  RolYetkiID Int      @id @default(autoincrement())
+  RolID      Int
+  Rol        Roller   @relation(fields: [RolID], references: [RolID], onDelete: Cascade)
+  YetkiID    Int
+  Yetki      Yetkiler @relation(fields: [YetkiID], references: [YetkiID], onDelete: Cascade)
+  @@unique([RolID, YetkiID])
+}
+
+model Ayarlar {
+  AyarID  Int    @id @default(autoincrement())
+  Anahtar String @unique
+  Deger   String
+}
